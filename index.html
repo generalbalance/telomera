@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>텔로메라 - 세포의 시간을 되돌리다</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Fonts */
+        .font-serif { font-family: 'Noto Serif KR', serif; }
+        .font-sans { font-family: 'Pretendard', sans-serif; }
+        
+        /* Animations */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Custom Utilities */
+        .text-gradient-purple {
+            background: linear-gradient(to right, #9333ea, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .bg-soft-purple {
+            background-color: #fcfaff;
+        }
+        .shadow-purple {
+            box-shadow: 0 10px 40px -10px rgba(147, 51, 234, 0.1);
+        }
+
+        /* --- KakaoTalk Chat Widget Styles (Small Size) --- */
+        .kakao-widget-btn {
+            position: fixed;
+            bottom: 90px; /* Position above bottom bar */
+            right: 20px;
+            width: 50px; /* Reduced size */
+            height: 50px; /* Reduced size */
+            background-color: #FEE500;
+            color: #3C1E1E;
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 9998;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-decoration: none;
+        }
+        .kakao-widget-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+        .kakao-widget-btn i {
+            font-size: 24px; /* Icon size adjusted */
+        }
+        .kakao-tooltip {
+            position: absolute;
+            right: 60px;
+            background: rgba(60, 30, 30, 0.9);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateX(10px);
+            transition: all 0.3s ease;
+        }
+        .kakao-widget-btn:hover .kakao-tooltip {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Mobile Adjustment */
+        @media (max-width: 768px) {
+            /* Kakao Button Size */
+            .kakao-widget-btn {
+                bottom: 85px; 
+                right: 15px;
+                width: 45px;
+                height: 45px;
+            }
+            .kakao-widget-btn i {
+                font-size: 20px;
+            }
+            .kakao-tooltip {
+                display: none;
+            }
+            
+            /* GLOBAL FONT SIZE REDUCTION FOR MOBILE TIDINESS */
+            /* Page 1 H2: 4xl -> 3xl (36px -> 30px) */
+            .text-4xl-on-mobile {
+                font-size: 1.875rem !important; /* 30px */
+            }
+            /* Page 1, 2 Copy: lg -> base (18px -> 16px) */
+            .text-lg-on-mobile {
+                font-size: 1rem !important; /* 16px */
+            }
+            /* Main Headings (H3, H2): 2xl/3xl -> xl/2xl (24~30px -> 20~24px) */
+            .text-3xl-on-mobile {
+                font-size: 1.5rem !important; /* 24px */
+            }
+            .text-2xl-on-mobile {
+                 font-size: 1.25rem !important; /* 20px */
+            }
+             /* Final CTA Button Text: xl -> lg (20px -> 18px) */
+            .cta-btn-text-mobile-lg {
+                font-size: 1.125rem !important; /* 18px */
+            }
+        }
+    </style>
+</head>
+<body class="bg-white font-sans text-slate-800 antialiased overflow-x-hidden selection:bg-purple-100 selection:text-purple-900">
+
+    <!-- Sticky Header (White Theme) -->
+    <header class="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 border-b border-slate-100 transition-all duration-300">
+        <div class="max-w-3xl mx-auto px-5 py-3 md:px-6 md:py-4 flex justify-between items-center">
+            <h1 class="text-lg md:text-xl font-serif font-bold text-slate-900 tracking-widest">TELOMERA</h1>
+            <a href="https://vcshop.gcoop.com/kr/nonMemberOrder?no=60&signature=b15c8b7f7d1a85cfb0823dfb9a36f2179ebb450152296a5a4e495cb0f7d67cf1" target="_blank" class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-sm font-bold rounded-sm transition shadow-lg">
+                구매하기
+            </a>
+        </div>
+    </header>
+
+    <!-- Page 1: INTRO / HOOK (Visibility Enhanced) -->
+    <section class="relative h-screen min-h-[660px] flex items-center justify-center overflow-hidden">
+        <!-- Background Image with Stronger Overlay -->
+        <div class="absolute inset-0 z-0">
+            <!-- 1번째 사진: 스킨케어 세트 -->
+            <img src="images/텔로메라스킨케어세트.jpg" alt="Telomera Skincare Set" class="w-full h-full object-cover">
+            
+            <!-- 가독성을 위한 오버레이 레이어 (투명도 조정됨) -->
+            <div class="absolute inset-0 bg-white/60 bg-gradient-to-t from-white via-white/40 to-transparent backdrop-blur-[2px]"></div>
+        </div>
+
+        <div class="relative z-10 text-center px-5 max-w-2xl mx-auto fade-up pt-20">
+            <span class="inline-block py-1 px-3 border border-purple-800 text-purple-900 text-[10px] md:text-xs font-bold tracking-[0.2em] mb-6 uppercase bg-white/70 backdrop-blur-sm shadow-sm rounded-sm">Scientific Reverse Aging</span>
+            
+            <!-- 텍스트 그림자(Drop Shadow) 추가로 가독성 확보 -->
+            <!-- H2 텍스트 크기 모바일 최적화: 4xl -> 3xl -->
+            <h2 class="text-3xl md:text-6xl font-serif font-bold text-slate-900 leading-tight mb-6 drop-shadow-md">
+                시간을 되돌리는<br>
+                <span class="text-purple-800">단 하나의 과학</span>
+            </h2>
+            <!-- P 텍스트 크기 모바일 최적화: lg -> base -->
+            <p class="text-base md:text-xl font-semibold leading-relaxed mb-10 drop-shadow-sm">
+                피부 겉이 아닌, 세포의 시간을 제어하다.<br>
+                하이엔드 바이오 솔루션, 텔로메라
+            </p>
+            <div class="w-[1px] h-20 bg-purple-900 mx-auto opacity-50 shadow-sm"></div>
+        </div>
+    </section>
+
+    <!-- Page 2: PROBLEM (White Theme) -->
+    <section class="py-20 md:py-32 bg-white text-slate-800">
+        <div class="max-w-3xl mx-auto px-6 fade-up">
+            <div class="border-l-4 border-purple-200 pl-6 mb-12">
+                <!-- H3 텍스트 크기 모바일 최적화: 2xl -> xl -->
+                <h3 class="text-xl md:text-3xl font-serif font-bold leading-relaxed text-slate-900">
+                    "비싼 크림을 발라도<br>
+                    피부가 제자리인 이유가 뭘까요?"
+                </h3>
+            </div>
+            
+            <!-- 2번째 사진: 흡수 관련 이미지 교체 (업로드된 이미지 적용, png 확장자) -->
+            <div class="mb-10 rounded-2xl overflow-hidden shadow-lg border border-slate-100">
+                <img src="images/텔로메라 (2).png" alt="Skin Absorption Diagram" class="w-full h-auto object-cover">
+            </div>
+            
+            <!-- P 텍스트 크기 모바일 최적화: lg -> base -->
+            <div class="space-y-8 text-slate-600 leading-8 font-light text-base md:text-lg">
+                <p>
+                    좋다는 성분을 아무리 발라도<br>
+                    <strong class="text-slate-900 border-b-2 border-purple-200">노화된 세포</strong>가 받아들이지 못하면 무용지물입니다.
+                </p>
+                <p>
+                    건조함이 문제가 아닙니다.<br>
+                    피부 속 깊은 곳까지 유효 성분이<br>
+                    도달하지 못하고 있기 때문입니다.
+                </p>
+                <div class="bg-purple-50 p-8 rounded-2xl mt-8 text-center border border-purple-100 shadow-sm">
+                    <!-- P 텍스트 크기 모바일 최적화: xl -> lg -->
+                    <p class="text-lg md:text-2xl font-serif text-slate-800">
+                        피부 나이의 결정적 열쇠,<br>
+                        <span class="text-purple-700 font-bold">'텔로미어(Telomere)'</span>가<br>
+                        짧아지고 있기 때문입니다.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page 3: SOLUTION (Core Theory) -->
+    <section class="py-20 md:py-32 bg-soft-purple">
+        <div class="max-w-3xl mx-auto px-6 fade-up">
+            <div class="text-center mb-16">
+            <span class="text-purple-600 text-sm font-bold tracking-widest uppercase mb-2 block">The Solution</span>
+            <!-- H2 텍스트 크기 모바일 최적화: 3xl -> 2xl -->
+            <h2 class="text-2xl md:text-4xl font-serif font-bold text-slate-900 leading-tight">
+                늙지 않는 세포의 비밀,<br>
+                <span class="text-purple-700 underline decoration-purple-300 decoration-4 underline-offset-4">텔로미어</span>를 잡았습니다.
+            </h2>
+        </div>
+        
+        <!-- 3번째 사진: 텔로메라 설명 이미지 -->
+        <div class="mb-12 rounded-2xl overflow-hidden shadow-purple">
+             <img src="images/텔로메라설명1.jpg" alt="Telomera Mechanism" class="w-full h-auto">
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch mb-12">
+            <div class="bg-white rounded-2xl p-8 shadow-purple border border-purple-50 flex flex-col justify-center items-center text-center">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-6 text-2xl">🧬</div>
+                    <h4 class="text-xl font-bold mb-3 text-slate-900">Fact 1. 텔로미어 케어</h4>
+                    <p class="text-slate-600 text-sm leading-6">노벨상이 주목한 노화의 열쇠.<br>짧아진 텔로미어를 보호하여<br>피부 시간을 멈춥니다.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-8 shadow-purple border border-purple-50 flex flex-col justify-center items-center text-center">
+                     <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-6 text-2xl">⚡</div>
+                    <h4 class="text-xl font-bold mb-3 text-slate-900">Fact 2. 바르는 NMN</h4>
+                    <p class="text-slate-600 text-sm leading-6">세포 에너지의 원천 NAD+ 생성.<br>죽어가는 피부 세포의 스위치를<br>다시 켭니다.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page 4: USP 1 (Ingredients Deep Dive) -->
+    <section class="py-20 md:py-32 bg-white">
+        <div class="max-w-3xl mx-auto px-6 fade-up">
+            <!-- H3 텍스트 크기 모바일 최적화: 2xl -> xl -->
+            <h3 class="text-xl md:text-3xl font-serif font-bold text-center mb-12">
+                흔한 병풀이 아닙니다.<br>
+                <span class="text-purple-700">ICID 등재 에피탈론</span>
+            </h3>
+            
+            <div class="relative mb-12">
+                <div class="absolute inset-0 bg-purple-900/5 rounded-2xl transform rotate-1"></div>
+                <!-- 4번째 사진: 부스터 (성분 강조용) -->
+                <img src="images/텔로메라11.png" alt="Telomera Ingredients Detail" class="relative w-full h-auto rounded-2xl shadow-xl">
+                
+                <div class="absolute bottom-6 left-6 bg-white/90 backdrop-blur px-6 py-3 rounded-lg shadow-lg">
+                    <span class="text-purple-800 font-bold text-sm">핵심 성분 #01</span>
+                    <p class="font-serif font-bold text-lg">텔로메라 GK Complex</p>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="flex p-6 bg-slate-50 rounded-xl border border-slate-100">
+                    <div class="mr-4 mt-1 text-purple-600"><i class="fas fa-check-circle text-xl"></i></div>
+                    <div>
+                        <h4 class="font-bold text-lg text-slate-900">단일 유효 성분 (Mono) 정제</h4>
+                        <p class="text-slate-600 text-sm mt-2 leading-relaxed">불순물은 버리고 텔로미어 활성 성분만 남겨 흡수율을 극대화했습니다.</p>
+                    </div>
+                </div>
+                <div class="flex p-6 bg-slate-50 rounded-xl border border-slate-100">
+                    <div class="mr-4 mt-1 text-purple-600"><i class="fas fa-check-circle text-xl"></i></div>
+                    <div>
+                        <h4 class="font-bold text-lg text-slate-900">강력한 펩타이드, 에피탈론</h4>
+                        <p class="text-slate-600 text-sm mt-2 leading-relaxed">국내외 최초 화장품 성분 사전(ICID) 등재. 안티에이징의 새로운 기준입니다.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page 5: USP 2 (Technology) -->
+    <section class="py-20 md:py-32 bg-slate-50 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
+        
+        <div class="max-w-3xl mx-auto px-6 relative z-10 fade-up">
+            <div class="text-center mb-12">
+                <p class="text-purple-600 font-bold mb-3 text-sm tracking-widest">DELIVERY SYSTEM</p>
+                <!-- H3 텍스트 크기 모바일 최적화: 3xl -> 2xl -->
+                <h3 class="text-2xl md:text-3xl font-serif font-bold leading-tight text-slate-900">
+                    흡수되지 않는다면<br>
+                    바르지 않은 것과 같습니다.
+                </h3>
+            </div>
+
+            <!-- 요청하신 흡수 관련 이미지 추가 (png 확장자 적용) -->
+            <div class="mb-12 rounded-2xl overflow-hidden shadow-xl border border-purple-50">
+                <img src="images/텔로메라흡수.png" alt="Absorption Technology" class="w-full h-auto object-cover">
+            </div>
+
+            <div class="bg-white rounded-3xl p-10 shadow-xl text-center border border-purple-100">
+                <div class="flex justify-center mb-8">
+                    <div class="w-32 h-32 rounded-full bg-gradient-to-br from-purple-100 to-white border-4 border-purple-50 flex flex-col items-center justify-center shadow-inner">
+                        <span class="text-purple-800 font-bold text-3xl">1/1000</span>
+                        <span class="text-slate-500 text-xs mt-1">모공 사이즈</span>
+                    </div>
+                </div>
+                <h4 class="text-2xl font-bold mb-4 text-slate-900">리포좀 x 엑소좀 듀얼 공법</h4>
+                <div class="w-12 h-1 bg-purple-200 mx-auto mb-6"></div>
+                <p class="text-slate-600 text-base leading-7">
+                    귀한 성분이 겉돌지 않도록.<br>
+                    세포막과 유사한 구조로 피부 깊은 곳까지<br>
+                    유효 성분을 <strong class="text-purple-700 bg-purple-50 px-1">'택배'처럼 정확하게 배달</strong>합니다.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page 6: USP 3 (3-Step Synergy) -->
+    <section class="py-20 md:py-32 bg-white">
+        <div class="max-w-3xl mx-auto px-6 fade-up">
+            <!-- H3 텍스트 크기 모바일 최적화: 2xl -> xl -->
+            <h3 class="text-xl md:text-3xl font-serif font-bold text-center mb-16">
+                완벽한 리버스 에이징을 위한<br>
+                <span class="text-purple-700">3-STEP 루틴</span>
+            </h3>
+
+            <div class="relative border-l-2 border-purple-100 ml-4 md:ml-8 pl-8 md:pl-12 py-4 space-y-16">
+                <!-- Step 1: 5번째 사진 (부스터) -->
+                <div class="relative">
+                    <span class="absolute -left-[43px] md:-left-[59px] top-0 w-8 h-8 md:w-10 md:h-10 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm shadow-lg ring-4 ring-white">1</span>
+                    <div class="flex flex-col md:flex-row md:items-center gap-6">
+                        <div class="w-24 h-24 rounded-2xl bg-slate-50 border border-slate-100 overflow-hidden shrink-0">
+                            <img src="images/텔로메라 (23).jpg" alt="" class="w-full h-full object-cover opacity-90">
+                        </div>
+                        <div>
+                            <span class="text-purple-600 font-bold text-xs tracking-wider mb-1 block">STEP 01. BOOSTER</span>
+                            <h4 class="text-xl font-bold text-slate-900 mb-2">피부 길을 열다 (Open)</h4>
+                            <p class="text-slate-600 text-sm">세안 후 첫 단계, 닫힌 피부 길을 열어주고 텔로미어 케어의 시작을 알립니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: 6번째 사진 (세럼) -->
+                <div class="relative">
+                    <span class="absolute -left-[43px] md:-left-[59px] top-0 w-8 h-8 md:w-10 md:h-10 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm shadow-lg ring-4 ring-white">2</span>
+                    <div class="flex flex-col md:flex-row md:items-center gap-6">
+                        <div class="w-24 h-24 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0 overflow-hidden">
+                            <img src="images/텔로메라 (3).jpg" alt="" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <span class="text-purple-600 font-bold text-xs tracking-wider mb-1 block">STEP 02. SERUM</span>
+                            <h4 class="text-xl font-bold text-slate-900 mb-2">밀도 있게 채우다 (Fill)</h4>
+                            <p class="text-slate-600 text-sm">고농축 영양을 진피층 깊숙이 밀어 넣어 속부터 차오르는 광채를 완성합니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: 7번째 사진 (크림) -->
+                <div class="relative">
+                    <span class="absolute -left-[43px] md:-left-[59px] top-0 w-8 h-8 md:w-10 md:h-10 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm shadow-lg ring-4 ring-white">3</span>
+                    <div class="flex flex-col md:flex-row md:items-center gap-6">
+                        <div class="w-24 h-24 rounded-2xl bg-slate-50 border border-slate-100 overflow-hidden shrink-0">
+                            <img src="images/텔로메라 (22).jpg" alt="" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <span class="text-purple-600 font-bold text-xs tracking-wider mb-1 block">STEP 03. CREAM</span>
+                            <h4 class="text-xl font-bold text-slate-900 mb-2">시간을 잠그다 (Lock)</h4>
+                            <p class="text-slate-600 text-sm">펩타이드와 세라마이드로 강력한 리프팅 보호막을 형성하여 영양을 가둡니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- New Section: Product Details - Booster -->
+    <section class="py-20 md:py-32 bg-slate-50">
+        <div class="max-w-4xl mx-auto px-6 fade-up">
+            <div class="flex flex-col md:flex-row items-center gap-12">
+                <div class="w-full md:w-1/2">
+                    <div class="relative rounded-2xl overflow-hidden shadow-2xl">
+                         <!-- 부스터 설명 이미지 교체 (업로드된 이미지 적용, png 확장자) -->
+                         <img src="images/텔로메라 (14).png" alt="Telomera Booster" class="w-full h-auto object-cover transform hover:scale-105 transition duration-700">
+                         <div class="absolute top-4 left-4 bg-white/90 backdrop-blur px-4 py-1 rounded-full text-xs font-bold text-purple-800 tracking-wider">STEP 01</div>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/2 space-y-6">
+                    <!-- H3 텍스트 크기 모바일 최적화: 3xl -> 2xl -->
+                    <h3 class="text-2xl md:text-4xl font-serif font-bold text-slate-900 leading-tight">
+                        <span class="text-purple-600 text-lg block font-sans font-bold mb-2 tracking-widest">MOISTURE OPENING</span>
+                        텔로메라 부스터
+                    </h3>
+                    <!-- P 텍스트 크기 모바일 최적화: xl -> lg -->
+                    <p class="text-lg md:text-xl font-medium text-slate-700">"닫힌 피부의 문을 여는 첫 번째 열쇠"</p>
+                    <div class="w-12 h-1 bg-purple-200"></div>
+                    <p class="text-slate-600 leading-relaxed">
+                        세안 직후, 메마른 피부에 가장 먼저 닿아 수분 길을 열어줍니다.<br>
+                        다음 단계 제품의 흡수율을 극대화하는 부스팅 효과로,<br>
+                        안티에이징의 기초를 탄탄하게 다져줍니다.
+                    </p>
+                    <ul class="space-y-2 mt-4 text-sm text-slate-500">
+                        <li class="flex items-center"><i class="fas fa-check text-purple-400 mr-2"></i> 끈적임 없는 워터 타입 텍스처</li>
+                        <li class="flex items-center"><i class="fas fa-check text-purple-400 mr-2"></i> 즉각적인 수분 공급 및 피부 결 정돈</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- New Section: Product Details - Serum -->
+    <section class="py-20 md:py-32 bg-white">
+        <div class="max-w-4xl mx-auto px-6 fade-up">
+            <div class="flex flex-col md:flex-row-reverse items-center gap-12">
+                <div class="w-full md:w-1/2">
+                    <div class="relative rounded-2xl overflow-hidden shadow-2xl">
+                         <!-- 세럼 설명 이미지 교체 (업로드된 이미지 적용, png 확장자) -->
+                         <img src="images/텔로메라 (7).png" alt="Telomera Serum" class="w-full h-auto object-cover transform hover:scale-105 transition duration-700">
+                         <div class="absolute top-4 left-4 bg-white/90 backdrop-blur px-4 py-1 rounded-full text-xs font-bold text-purple-800 tracking-wider">STEP 02</div>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/2 space-y-6 md:text-right">
+                    <!-- H3 텍스트 크기 모바일 최적화: 3xl -> 2xl -->
+                    <h3 class="text-2xl md:text-4xl font-serif font-bold text-slate-900 leading-tight">
+                        <span class="text-purple-600 text-lg block font-sans font-bold mb-2 tracking-widest">CORE DENSITY</span>
+                        텔로메라 세럼
+                    </h3>
+                    <!-- P 텍스트 크기 모바일 최적화: xl -> lg -->
+                    <p class="text-lg md:text-xl font-medium text-slate-700">"무너진 피부 밀도를 채우는 고농축 에너지"</p>
+                    <div class="w-12 h-1 bg-purple-200 ml-0 md:ml-auto"></div>
+                    <p class="text-slate-600 leading-relaxed">
+                        텔로메라의 핵심 성분이 가장 고농축으로 담겨있습니다.<br>
+                        진피층 깊숙이 침투하여 느슨해진 피부 탄력을<br>
+                        촘촘하게 채워주는 안티에이징의 정수(精髓)입니다.
+                    </p>
+                    <ul class="space-y-2 mt-4 text-sm text-slate-500 flex flex-col items-start md:items-end">
+                        <li class="flex items-center"><i class="fas fa-check text-purple-400 mr-2"></i> 영양감 있는 고농축 에센스 제형</li>
+                        <li class="flex items-center"><i class="fas fa-check text-purple-400 mr-2"></i> 속탄력 개선 및 주름 집중 케어</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- New Section: Product Details - Cream -->
+    <section class="py-20 md:py-32 bg-slate-50">
+        <div class="max-w-4xl mx-auto px-6 fade-up">
+            <div class="flex flex-col md:flex-row items-center gap-12">
+                <div class="w-full md:w-1/2">
+                    <div class="relative rounded-2xl overflow-hidden shadow-2xl">
+                         <!-- 크림 설명 이미지 교체 (업로드된 이미지 적용, png 확장자) -->
+                         <img src="images/텔로메라 (8).png" alt="Telomera Cream" class="w-full h-auto object-cover transform hover:scale-105 transition duration-700">
+                         <div class="absolute top-4 left-4 bg-white/90 backdrop-blur px-4 py-1 rounded-full text-xs font-bold text-purple-800 tracking-wider">STEP 03</div>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/2 space-y-6">
+                    <!-- H3 텍스트 크기 모바일 최적화: 3xl -> 2xl -->
+                    <h3 class="text-2xl md:text-4xl font-serif font-bold text-slate-900 leading-tight">
+                        <span class="text-purple-600 text-lg block font-sans font-bold mb-2 tracking-widest">ELASTICITY LOCK</span>
+                        텔로메라 크림
+                    </h3>
+                    <!-- P 텍스트 크기 모바일 최적화: xl -> lg -->
+                    <p class="text-lg md:text-xl font-medium text-slate-700">"시간을 잠그는 마지막 탄력 보호막"</p>
+                    <div class="w-12 h-1 bg-purple-200"></div>
+                    <p class="text-slate-600 leading-relaxed">
+                        채워진 영양이 날아가지 않도록 강력한 보호막을 형성합니다.<br>
+                        피부 표면을 매끄럽게 감싸주어,<br>
+                        자고 일어난 다음 날 아침까지 윤기를 유지합니다.
+                    </p>
+                    <ul class="space-y-2 mt-4 text-sm text-slate-500">
+                        <li class="flex items-center"><i class="fas fa-check text-purple-400 mr-2"></i> 부드럽게 녹아드는 멜팅 텍스처</li>
+                        <li class="flex items-center"><i class="fas fa-check text-purple-400 mr-2"></i> 피부 장벽 강화 및 리프팅 효과</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page 7: CLINICAL DATA -->
+    <section class="py-20 md:py-32 bg-purple-900 text-white">
+        <div class="max-w-3xl mx-auto px-6 fade-up text-center">
+            <!-- H3 텍스트 크기 모바일 최적화: 2xl -> xl -->
+            <h3 class="text-xl md:text-3xl font-serif font-bold mb-4">
+                "느낌이 아닙니다.<br>숫자가 증명합니다."
+            </h3>
+            <p class="text-purple-200 mb-12">한국생명공학연구원 기술이전 및 특허 획득</p>
+
+            <div class="grid grid-cols-2 gap-4 md:gap-8">
+                <div class="bg-white/10 backdrop-blur border border-white/20 p-6 rounded-xl">
+                    <p class="text-4xl md:text-5xl font-bold text-purple-300 mb-2">8.8<span class="text-2xl">배</span></p>
+                    <p class="text-sm md:text-base text-gray-300">텔로머레이즈 활성 증가</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur border border-white/20 p-6 rounded-xl">
+                    <p class="text-4xl md:text-5xl font-bold text-purple-300 mb-2">TOP<span class="text-2xl">class</span></p>
+                    <p class="text-sm md:text-base text-gray-300">ICID 국제 원료 등재</p>
+                </div>
+            </div>
+            <p class="text-xs text-purple-400/60 mt-8 text-right">* 원료적 특성에 한함 / 대조군(병풀추출물) 대비</p>
+        </div>
+    </section>
+
+    <!-- NEW SECTION: MANUFACTURER TRUST (General Bio) -->
+    <section class="py-20 bg-slate-50 border-b border-gray-200">
+        <div class="max-w-4xl mx-auto px-6 fade-up text-center">
+            <span class="text-slate-500 font-bold tracking-widest text-xs uppercase mb-4 block">MANUFACTURER TRUST</span>
+            <!-- H3 텍스트 크기 모바일 최적화: 2xl -> xl -->
+            <h3 class="text-xl md:text-3xl font-serif font-bold mb-8 leading-tight text-slate-900">
+                "아무 곳에서나 만들지 않습니다."<br>
+                <span class="text-purple-700">18년 바이오 명가, 제너럴바이오</span>
+            </h3>
+            
+            <p class="text-slate-600 mb-12 leading-relaxed max-w-2xl mx-auto font-light">
+                텔로메라는 전 세계 50여 개국에 수출하는 글로벌 바이오 기업,<br>
+                <strong>제너럴바이오(General Bio)</strong>의 최첨단 스마트 팩토리에서<br>
+                엄격한 품질 관리 하에 생산됩니다.
+            </p>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <!-- Trust Badge 1 -->
+                <div class="p-6 bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col items-center hover:-translate-y-1 transition duration-300">
+                    <div class="w-12 h-12 bg-green-50 rounded-full flex items-center justify-center mb-3 text-green-600">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                    <div class="font-bold text-slate-800 mb-1">CGMP</div>
+                    <div class="text-xs text-slate-500">우수 화장품<br>제조 시설</div>
+                </div>
+                <!-- Trust Badge 2 -->
+                <div class="p-6 bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col items-center hover:-translate-y-1 transition duration-300">
+                    <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center mb-3 text-blue-600">
+                        <i class="fas fa-globe-americas"></i>
+                    </div>
+                    <div class="font-bold text-slate-800 mb-1">Global</div>
+                    <div class="text-xs text-slate-500">전세계 50개국<br>수출 기업</div>
+                </div>
+                <!-- Trust Badge 3 -->
+                <div class="p-6 bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col items-center hover:-translate-y-1 transition duration-300">
+                    <div class="w-12 h-12 bg-purple-50 rounded-full flex items-center justify-center mb-3 text-purple-600">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <div class="font-bold text-slate-800 mb-1">18년</div>
+                    <div class="text-xs text-slate-500">바이오 R&D<br>연구 개발</div>
+                </div>
+                <!-- Trust Badge 4 -->
+                <div class="p-6 bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col items-center hover:-translate-y-1 transition duration-300">
+                    <div class="w-12 h-12 bg-orange-50 rounded-full flex items-center justify-center mb-3 text-orange-600">
+                        <i class="fas fa-certificate"></i>
+                    </div>
+                    <div class="font-bold text-slate-800 mb-1">B Corp</div>
+                    <div class="text-xs text-slate-500">글로벌 사회적<br>기업 인증</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page 8: SOCIAL PROOF (Reviews) -->
+    <section class="py-20 md:py-32 bg-white">
+        <div class="max-w-3xl mx-auto px-6 fade-up">
+            <!-- H3 텍스트 크기 모바일 최적화: 2xl -> xl -->
+            <h3 class="text-xl md:text-3xl font-serif font-bold text-center mb-12">
+                미리 경험한 분들의<br>놀라운 변화
+            </h3>
+            
+            <!-- 인스타그램 후기 단독 배치 (잘리지 않게 h-auto 적용) -->
+            <div class="bg-white p-2 md:p-4 rounded-2xl shadow-purple border border-purple-50 mb-10 transform hover:scale-[1.01] transition duration-300">
+                <img src="images/텔로메라후기.jpg" alt="Instagram Review" class="w-full h-auto rounded-xl">
+            </div>
+        </div>
+    </section>
+
+    <!-- Page 9: TEXTURE & SCENT -->
+    <section class="py-20 md:py-32 bg-soft-purple">
+        <div class="max-w-3xl mx-auto px-6 fade-up">
+            <!-- H3 텍스트 크기 모바일 최적화: 2xl -> xl -->
+            <h3 class="text-xl md:text-3xl font-serif font-bold text-center mb-10 text-slate-900">Signature Texture</h3>
+            <div class="bg-white p-2 rounded-2xl shadow-xl">
+                 <!-- 9번째 사진: 세럼/크림 텍스처 -->
+                 <img src="images/텔로메라크림2.jpg" alt="Cream Texture" class="w-full rounded-xl mb-6">
+                 <div class="px-6 pb-6 text-center">
+                    <h4 class="font-bold text-xl mb-3 text-slate-900">Melting Cream Formula</h4>
+                    <p class="text-slate-600 text-base leading-7">
+                        꾸덕해 보이지만 피부에 닿는 순간 체온에 의해 부드럽게 녹아듭니다.<br>
+                        끈적임 없이 영양감만 남기는 <span class="text-purple-700 font-semibold">고밀도 텍스처</span>를 경험하세요.
+                    </p>
+                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page 10: FAQ (New Section) -->
+    <section class="py-20 md:py-32 bg-white border-t border-slate-100">
+        <div class="max-w-3xl mx-auto px-6 fade-up">
+            <!-- H3 텍스트 크기 모바일 최적화: 2xl -> xl -->
+            <h3 class="text-xl md:text-3xl font-serif font-bold text-center mb-12">자주 묻는 질문 (FAQ)</h3>
+            
+            <div class="space-y-4">
+                <details class="group bg-slate-50 rounded-lg p-4 cursor-pointer open:bg-purple-50 transition">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 list-none">
+                        <span>Q. 민감성 피부도 사용 가능한가요?</span>
+                        <span class="transition group-open:rotate-180"><i class="fas fa-chevron-down text-sm"></i></span>
+                    </summary>
+                    <div class="text-slate-600 mt-3 text-sm leading-6 pl-4 border-l-2 border-purple-200">
+                        네, 텔로메라는 저자극 테스트를 완료하였으며, 피부 장벽 강화에 도움을 주는 성분들로 구성되어 있어 민감한 피부도 안심하고 사용하실 수 있습니다.
+                    </div>
+                </details>
+                <details class="group bg-slate-50 rounded-lg p-4 cursor-pointer open:bg-purple-50 transition">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 list-none">
+                        <span>Q. 3가지를 꼭 같이 써야 하나요?</span>
+                        <span class="transition group-open:rotate-180"><i class="fas fa-chevron-down text-sm"></i></span>
+                    </summary>
+                    <div class="text-slate-600 mt-3 text-sm leading-6 pl-4 border-l-2 border-purple-200">
+                        각 제품이 시너지를 내도록 설계되었습니다. 부스터로 길을 열고, 세럼으로 채우고, 크림으로 잠그는 3-Step 루틴을 사용하셨을 때 가장 확실한 리버스 에이징 효과를 기대할 수 있습니다.
+                    </div>
+                </details>
+                <details class="group bg-slate-50 rounded-lg p-4 cursor-pointer open:bg-purple-50 transition">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 list-none">
+                        <span>Q. 배송은 얼마나 걸리나요?</span>
+                        <span class="transition group-open:rotate-180"><i class="fas fa-chevron-down text-sm"></i></span>
+                    </summary>
+                    <div class="text-slate-600 mt-3 text-sm leading-6 pl-4 border-l-2 border-purple-200">
+                        오후 3시 이전 주문 건에 한해 당일 발송을 원칙으로 하며, 보통 다음 날 받아보실 수 있습니다.
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page 11: FINAL OFFER & CTA (Bright & Clean) -->
+    <section id="offer" class="py-24 bg-soft-purple text-center relative overflow-hidden">
+        <div class="max-w-3xl mx-auto px-6 relative z-10 fade-up">
+            <!-- H2 텍스트 크기 모바일 최적화: 2xl -> xl -->
+            <h2 class="text-xl md:text-4xl font-serif font-bold leading-tight mb-6 text-slate-900">
+                오늘 흐르는 1분 1초가<br>
+                당신의 피부 나이를 결정합니다.
+            </h2>
+            <p class="text-slate-600 mb-10 font-medium">
+                지금 텔로메라로 당신의 가장 젊은 날을 지키세요.
+            </p>
+
+            <div class="bg-white p-8 rounded-3xl shadow-2xl mb-10 border border-purple-100 max-w-sm mx-auto">
+                <!-- 11번째: 전체 패키지 사진 -->
+                <img src="images/텔로메라 (5).png" alt="Full Package" class="w-full h-auto rounded-lg mb-6 shadow-sm">
+                <p class="text-lg text-slate-800 mb-4 font-bold border-b border-slate-100 pb-4">텔로메라 리버스 에이징 풀 패키지</p>
+                
+                <div class="flex flex-col items-center justify-center gap-1">
+                    <span class="text-slate-400 line-through text-lg">298,000원</span>
+                    <div class="flex items-center gap-3">
+                        <span class="text-purple-600 font-bold text-sm bg-purple-100 px-2 py-1 rounded">33% OFF</span>
+                        <span class="text-slate-900 font-bold text-4xl tracking-tight">198,000원</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA 버튼 텍스트 크기 모바일 최적화: xl -> lg -->
+            <a href="https://vcshop.gcoop.com/kr/nonMemberOrder?no=60&signature=b15c8b7f7d1a85cfb0823dfb9a36f2179ebb450152296a5a4e495cb0f7d67cf1" target="_blank" class="block w-full max-w-md mx-auto bg-slate-900 text-white font-bold text-lg md:text-xl py-6 rounded-lg shadow-xl hover:bg-slate-800 hover:-translate-y-1 transition-all duration-300">
+                세포의 시간 되돌리기 (구매하기)
+            </a>
+            <p class="text-xs text-slate-500 mt-6">* 런칭 기념 한정 수량 소진 시 조기 마감될 수 있습니다.</p>
+        </div>
+    </section>
+
+    <!-- Sticky Bottom CTA (Mobile Only) -->
+    <div class="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur border-t border-slate-200 p-4 md:hidden z-50 flex items-center justify-between shadow-[0_-5px_20px_rgba(0,0,0,0.05)]">
+        <div class="text-left">
+            <p class="text-[10px] text-purple-600 font-bold tracking-wider mb-0.5">REVERSE AGING</p>
+            <p class="font-bold text-slate-900 text-lg leading-none">텔로메라 3종</p>
+        </div>
+        <a href="https://vcshop.gcoop.com/kr/nonMemberOrder?no=60&signature=b15c8b7f7d1a85cfb0823dfb9a36f2179ebb450152296a5a4e495cb0f7d67cf1" target="_blank" class="bg-slate-900 text-white px-8 py-3.5 text-base font-bold rounded-sm shadow-lg">
+            구매하기
+        </a>
+    </div>
+
+    <!-- KakaoTalk Business Channel Link -->
+    <a href="http://pf.kakao.com/_vXxnQn/chat" target="_blank" class="kakao-widget-btn">
+        <i class="fas fa-comment text-2xl"></i>
+        <div class="kakao-tooltip">카카오톡 문의하기</div>
+    </a>
+
+    <script>
+        // Simple Interaction Observer for Fade-up animation
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-up').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
